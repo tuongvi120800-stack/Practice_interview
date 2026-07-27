@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>面試反應練習 Interview Reflex Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-dark:#0F2E4F;
+    --navy:#17497C;
+    --navy-light:#E9F1FA;
+    --ink:#1D2B3A;
+    --bg:#FFFDF8;
+    --gold:#D9A520;
+    --gold-soft:#F3DFA0;
+    --card:#FFFFFF;
+    --border:#D7E2EE;
+    --muted:#6B6B6B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* ---- decorative background: checkered grid ---- */
+  .grid-bg{
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(to right, rgba(23,73,124,0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23,73,124,0.08) 1px, transparent 1px);
+    background-size: 68px 68px;
+    pointer-events:none;
+    z-index:0;
+  }
+  .sun{
+    position:fixed; top:-70px; right:-40px; width:180px; height:180px;
+    z-index:0; opacity:0.55; pointer-events:none;
+  }
+  .waves{
+    position:fixed; left:0; right:0; bottom:0; width:100%; z-index:0; pointer-events:none;
+    opacity:0.9;
+  }
+
+  .wrap{
+    position:relative; z-index:1;
+    max-width:880px; margin:0 auto;
+    padding:36px 20px 140px;
+  }
+
+  header{margin-bottom:22px;}
+  h1{
+    font-family:'Noto Serif TC', serif;
+    font-weight:900;
+    font-size:clamp(26px,4vw,36px);
+    color:var(--navy-dark);
+    margin:0 0 4px;
+    display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+  }
+  h1 .py{
+    font-family:'Inter',sans-serif;
+    font-style:italic; font-weight:700;
+    font-size:16px; color:var(--gold);
+  }
+  .subtitle{
+    color:#8A8577; font-style:italic; font-size:14px; margin:0;
+  }
+
+  /* ---- topic filter chips ---- */
+  .topics{
+    display:flex; flex-wrap:wrap; gap:8px;
+    margin:20px 0;
+  }
+  .chip{
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--navy);
+    padding:6px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .15s ease;
+    user-select:none;
+  }
+  .chip:hover{ border-color: var(--gold); }
+  .chip.active{
+    background:var(--navy-dark);
+    border-color:var(--navy-dark);
+    color:#fff;
+  }
+
+  /* ---- progress ---- */
+  .progress-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin:18px 0 10px;
+    font-size:13px; color:var(--muted); font-weight:600;
+  }
+  .progress-track{
+    height:6px; border-radius:6px; background:var(--navy-light);
+    overflow:hidden; margin-bottom:22px;
+  }
+  .progress-fill{
+    height:100%; background:linear-gradient(90deg,var(--gold),var(--navy));
+    width:3.33%; transition:width .35s ease;
+  }
+
+  /* ---- question card ---- */
+  .stage{
+    position:relative;
+    min-height:430px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:22px;
+    box-shadow:0 12px 30px rgba(15,46,79,0.10);
+    padding:34px 30px;
+    animation:rise .35s ease;
+  }
+  @keyframes rise{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .topic-tag{
+    display:inline-block;
+    background:var(--navy-light);
+    color:var(--navy-dark);
+    font-size:12px; font-weight:700;
+    padding:4px 12px; border-radius:999px;
+    margin-bottom:16px;
+  }
+  .q-label{
+    font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--gold); font-weight:700; margin-bottom:8px;
+  }
+  .q-cn{
+    font-family:'Noto Serif TC', serif;
+    font-weight:700;
+    font-size:clamp(24px,4vw,32px);
+    color:var(--navy-dark);
+    line-height:1.4;
+    margin-bottom:10px;
+  }
+  .q-py{
+    font-style:italic; color:var(--gold); font-size:16px; margin-bottom:6px;
+  }
+  .q-en{
+    color:var(--muted); font-size:15px;
+  }
+
+  .timer-row{
+    display:flex; align-items:center; gap:10px;
+    margin:26px 0 6px;
+  }
+  .timer-ring{
+    width:34px; height:34px; border-radius:50%;
+    border:3px solid var(--navy-light);
+    border-top-color:var(--gold);
+    animation:spin 8s linear infinite;
+    flex-shrink:0;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .timer-text{ font-size:13px; color:var(--muted); }
+
+  .answer-panel{
+    margin-top:18px;
+    background:var(--navy-dark);
+    border-radius:18px;
+    padding:0;
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .4s ease, padding .4s ease;
+  }
+  .answer-panel.open{
+    max-height:560px;
+    padding:24px 26px;
+  }
+  .a-label{
+    font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--gold-soft); font-weight:700; margin-bottom:10px;
+  }
+  .a-cn{
+    font-family:'Noto Serif TC', serif;
+    font-weight:700; font-size:20px; color:#fff; margin-bottom:6px; line-height:1.5;
+  }
+  .a-cn .blank{ color:var(--gold); }
+  .a-py{ font-style:italic; color:var(--gold-soft); font-size:14px; margin-bottom:6px; }
+  .a-en{ color:#CFE0F0; font-size:14px; }
+  .a-divider{
+    border-top:1px dashed rgba(255,255,255,0.25);
+    margin:16px 0;
+  }
+  .s-label{
+    font-size:12px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--gold-soft); font-weight:700; margin-bottom:10px;
+  }
+  .s-cn{
+    font-family:'Noto Serif TC', serif;
+    font-weight:700; font-size:19px; color:#fff; margin-bottom:6px; line-height:1.5;
+  }
+  .s-py{ font-style:italic; color:var(--gold-soft); font-size:13px; margin-bottom:6px; }
+  .s-en{ color:#CFE0F0; font-size:13px; }
+
+  /* ---- controls ---- */
+  .controls{
+    display:flex; gap:12px; margin-top:22px; flex-wrap:wrap;
+  }
+  button{
+    font-family:'Inter',sans-serif;
+    font-weight:700; font-size:14px;
+    border-radius:12px;
+    padding:12px 20px;
+    border:none;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  button:active{ transform:scale(0.97); }
+  .btn-reveal{
+    background:var(--gold);
+    color:var(--navy-dark);
+  }
+  .btn-reveal:hover{ box-shadow:0 6px 16px rgba(217,165,32,0.35); }
+  .btn-next{
+    background:var(--navy-dark);
+    color:#fff;
+  }
+  .btn-next:hover{ box-shadow:0 6px 16px rgba(15,46,79,0.3); }
+  .btn-ghost{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--navy);
+  }
+
+  .done-card{
+    text-align:center;
+    padding:60px 30px;
+  }
+  .done-card .big{
+    font-family:'Noto Serif TC', serif;
+    font-weight:900; font-size:30px; color:var(--navy-dark); margin-bottom:10px;
+  }
+  .done-card p{ color:var(--muted); margin-bottom:24px; }
+
+  footer{
+    position:relative; z-index:1;
+    text-align:center; font-size:12px; color:#B7C6D6;
+    padding:20px 0 30px;
+  }
+
+  @media (max-width:520px){
+    .card{ padding:26px 20px; }
+    .controls{ flex-direction:column; }
+    button{ width:100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card{ animation:none; }
+    .timer-ring{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<svg class="sun" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#D9A520">
+    <circle cx="100" cy="100" r="46"/>
+    <g stroke="#D9A520" stroke-width="10" stroke-linecap="round">
+      <line x1="100" y1="10" x2="100" y2="34"/>
+      <line x1="100" y1="166" x2="100" y2="190"/>
+      <line x1="10" y1="100" x2="34" y2="100"/>
+      <line x1="166" y1="100" x2="190" y2="100"/>
+      <line x1="35" y1="35" x2="52" y2="52"/>
+      <line x1="148" y1="148" x2="165" y2="165"/>
+      <line x1="35" y1="165" x2="52" y2="148"/>
+      <line x1="148" y1="52" x2="165" y2="35"/>
+    </g>
+  </g>
+</svg>
+<svg class="waves" viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0,60 C240,110 480,10 720,60 C960,110 1200,10 1440,60 L1440,120 L0,120 Z" fill="#17497C" opacity="0.10"/>
+  <path d="M0,80 C240,120 480,40 720,80 C960,120 1200,40 1440,80 L1440,120 L0,120 Z" fill="#D9A520" opacity="0.12"/>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1>反應練習 <span class="py">Fǎnyìng liànxí</span></h1>
+    <p class="subtitle">Interview Reflex Practice — 30 câu hỏi tình huống phỏng vấn &amp; đáp án gợi ý</p>
+  </header>
+
+  <div class="topics" id="topics"></div>
+
+  <div class="progress-row">
+    <span id="progressLabel">Câu 1 / 30</span>
+    <span id="topicLabel">打招呼與姓名</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="stage" id="stage"></div>
+
+</div>
+
+<footer>中山工商 華語輔導課程 · Interview Reflex Practice Tool</footer>
+
+<script>
+const DATA = [
+  {topic:"打招呼與姓名", topicEn:"Greeting & Name",
+   q:"你好，可以自我介紹一下嗎？", qpy:"Nǐ hǎo, kěyǐ zìwǒ jièshào yíxià ma?", qen:"Hello, can you introduce yourself?",
+   a:"各位面試官好，我叫___。", apy:"Gèwèi miànshìguān hǎo, wǒ jiào ___.", aen:"Hello everyone, my name is ___.",
+   sc:"各位面試官好，我叫阮文雄。", spy:"Gèwèi miànshìguān hǎo, wǒ jiào Ruǎn Wénxióng.", sen:"Hello everyone, my name is Nguyen Van Hung."},
+  {topic:"打招呼與姓名", topicEn:"Greeting & Name",
+   q:"我可以怎麼稱呼你？", qpy:"Wǒ kěyǐ zěnme chēnghu nǐ?", qen:"What should I call you?",
+   a:"你可以叫我___。", apy:"Nǐ kěyǐ jiào wǒ ___.", aen:"You can call me ___.",
+   sc:"你可以叫我小雄。", spy:"Nǐ kěyǐ jiào wǒ Xiǎo Xióng.", sen:"You can call me Xiao Xiong."},
+  {topic:"打招呼與姓名", topicEn:"Greeting & Name",
+   q:"很高興認識你。", qpy:"Hěn gāoxìng rènshi nǐ.", qen:"Nice to meet you.",
+   a:"我也很高興認識你。", apy:"Wǒ yě hěn gāoxìng rènshi nǐ.", aen:"Nice to meet you too.",
+   sc:"我也很高興認識你。", spy:"Wǒ yě hěn gāoxìng rènshi nǐ.", sen:"Nice to meet you too."},
+
+  {topic:"國籍與年齡", topicEn:"Nationality & Age",
+   q:"你是哪裡人？", qpy:"Nǐ shì nǎlǐ rén?", qen:"Where are you from?",
+   a:"我是___人。", apy:"Wǒ shì ___ rén.", aen:"I'm ___ (nationality).",
+   sc:"我是越南人。", spy:"Wǒ shì Yuènánrén.", sen:"I'm Vietnamese."},
+  {topic:"國籍與年齡", topicEn:"Nationality & Age",
+   q:"你今年幾歲？", qpy:"Nǐ jīnnián jǐ suì?", qen:"How old are you?",
+   a:"我今年___歲。", apy:"Wǒ jīnnián ___ suì.", aen:"I am ___ years old.",
+   sc:"我今年十八歲。", spy:"Wǒ jīnnián shíbā suì.", sen:"I'm 18 years old."},
+  {topic:"國籍與年齡", topicEn:"Nationality & Age",
+   q:"你來台灣多久了？", qpy:"Nǐ lái Táiwān duō jiǔ le?", qen:"How long have you been in Taiwan?",
+   a:"我來台灣___個月/年了。", apy:"Wǒ lái Táiwān ___ ge yuè/nián le.", aen:"I've been in Taiwan for ___ months/years.",
+   sc:"我來台灣八個月了。", spy:"Wǒ lái Táiwān bā ge yuè le.", sen:"I've been in Taiwan for 8 months."},
+
+  {topic:"目前就讀的學校", topicEn:"Current School",
+   q:"你在哪裡讀書？", qpy:"Nǐ zài nǎlǐ dúshū?", qen:"Where do you study?",
+   a:"我在___高中讀書。", apy:"Wǒ zài ___ gāozhōng dúshū.", aen:"I study at ___ High School.",
+   sc:"我在中山工商讀書。", spy:"Wǒ zài Zhōngshān Gōngshāng dúshū.", sen:"I study at Zhongshan Vocational High School."},
+  {topic:"目前就讀的學校", topicEn:"Current School",
+   q:"你念什麼科？", qpy:"Nǐ niàn shénme kē?", qen:"What department are you in?",
+   a:"我念___科。", apy:"Wǒ niàn ___ kē.", aen:"I'm in the ___ department.",
+   sc:"我念電子科。", spy:"Wǒ niàn diànzǐ kē.", sen:"I'm in the electronics department."},
+  {topic:"目前就讀的學校", topicEn:"Current School",
+   q:"你讀幾年級？", qpy:"Nǐ dú jǐ niánjí?", qen:"What grade are you in?",
+   a:"我讀___年級。", apy:"Wǒ dú ___ niánjí.", aen:"I'm in grade ___.",
+   sc:"我讀二年級。", spy:"Wǒ dú èr niánjí.", sen:"I'm in grade 2."},
+
+  {topic:"中文程度", topicEn:"Chinese Proficiency",
+   q:"你學中文多久了？", qpy:"Nǐ xué Zhōngwén duō jiǔ le?", qen:"How long have you studied Chinese?",
+   a:"我學中文___個月/年了。", apy:"Wǒ xué Zhōngwén ___ ge yuè/nián le.", aen:"I've studied Chinese for ___ months/years.",
+   sc:"我學中文兩年了。", spy:"Wǒ xué Zhōngwén liǎng nián le.", sen:"I've studied Chinese for 2 years."},
+  {topic:"中文程度", topicEn:"Chinese Proficiency",
+   q:"你的中文程度怎麼樣？", qpy:"Nǐ de Zhōngwén chéngdù zěnmeyàng?", qen:"How's your Chinese level?",
+   a:"我的中文程度是初級/中級。", apy:"Wǒ de Zhōngwén chéngdù shì chūjí/zhōngjí.", aen:"My Chinese level is beginner/intermediate.",
+   sc:"我的中文程度是中級。", spy:"Wǒ de Zhōngwén chéngdù shì zhōngjí.", sen:"My Chinese level is intermediate."},
+  {topic:"中文程度", topicEn:"Chinese Proficiency",
+   q:"你有什麼證書嗎？", qpy:"Nǐ yǒu shénme zhèngshū ma?", qen:"Do you have any certificates?",
+   a:"我有___證書。", apy:"Wǒ yǒu ___ zhèngshū.", aen:"I have a ___ certificate.",
+   sc:"我有HSK4證書。", spy:"Wǒ yǒu HSK sì zhèngshū.", sen:"I have an HSK4 certificate."},
+
+  {topic:"家庭", topicEn:"Family",
+   q:"你家有幾口人？", qpy:"Nǐ jiā yǒu jǐ kǒu rén?", qen:"How many people are in your family?",
+   a:"我家有___個人。", apy:"Wǒ jiā yǒu ___ ge rén.", aen:"There are ___ people in my family.",
+   sc:"我家有五個人。", spy:"Wǒ jiā yǒu wǔ ge rén.", sen:"There are 5 people in my family."},
+  {topic:"家庭", topicEn:"Family",
+   q:"你家住在哪裡？", qpy:"Nǐ jiā zhù zài nǎlǐ?", qen:"Where does your family live?",
+   a:"我家住在___。", apy:"Wǒ jiā zhù zài ___.", aen:"My family lives in ___.",
+   sc:"我家住在越南河內。", spy:"Wǒ jiā zhù zài Yuènán Hénèi.", sen:"My family lives in Hanoi, Vietnam."},
+  {topic:"家庭", topicEn:"Family",
+   q:"你排行老幾？", qpy:"Nǐ páiháng lǎo jǐ?", qen:"Where do you rank among your siblings?",
+   a:"我排行老大/老么。", apy:"Wǒ páiháng lǎodà/lǎoyāo.", aen:"I'm the oldest/youngest child.",
+   sc:"我排行老大。", spy:"Wǒ páiháng lǎodà.", sen:"I'm the oldest child."},
+
+  {topic:"興趣愛好", topicEn:"Hobbies & Interests",
+   q:"你的興趣是什麼？", qpy:"Nǐ de xìngqù shì shénme?", qen:"What's your hobby?",
+   a:"我的興趣是___。", apy:"Wǒ de xìngqù shì ___.", aen:"My hobby is ___.",
+   sc:"我的興趣是打籃球。", spy:"Wǒ de xìngqù shì dǎ lánqiú.", sen:"My hobby is playing basketball."},
+  {topic:"興趣愛好", topicEn:"Hobbies & Interests",
+   q:"你為什麼喜歡打籃球？", qpy:"Nǐ wèishénme xǐhuan dǎ lánqiú?", qen:"Why do you like playing basketball?",
+   a:"因為它讓我覺得很放鬆、很開心。", apy:"Yīnwèi tā ràng wǒ juéde hěn fàngsōng, hěn kāixīn.", aen:"Because it makes me feel relaxed and happy.",
+   sc:"因為它讓我覺得很放鬆、很開心。", spy:"Yīnwèi tā ràng wǒ juéde hěn fàngsōng, hěn kāixīn.", sen:"Because it makes me feel relaxed and happy."},
+  {topic:"興趣愛好", topicEn:"Hobbies & Interests",
+   q:"你多久打一次籃球？", qpy:"Nǐ duō jiǔ dǎ yí cì lánqiú?", qen:"How often do you play basketball?",
+   a:"我每個星期打___次。", apy:"Wǒ měi ge xīngqí dǎ ___ cì.", aen:"I play ___ times a week.",
+   sc:"我每個星期打三次。", spy:"Wǒ měi ge xīngqí dǎ sān cì.", sen:"I play 3 times a week."},
+
+  {topic:"技能與優點", topicEn:"Skills & Strengths",
+   q:"你會做什麼？", qpy:"Nǐ huì zuò shénme?", qen:"What can you do?",
+   a:"我會___。", apy:"Wǒ huì ___.", aen:"I can ___.",
+   sc:"我會修理機器。", spy:"Wǒ huì xiūlǐ jīqì.", sen:"I can repair machines."},
+  {topic:"技能與優點", topicEn:"Skills & Strengths",
+   q:"你覺得自己的優點是什麼？", qpy:"Nǐ juéde zìjǐ de yōudiǎn shì shénme?", qen:"What's your strength?",
+   a:"我的優點是認真、準時。", apy:"Wǒ de yōudiǎn shì rènzhēn, zhǔnshí.", aen:"My strengths are being hardworking and punctual.",
+   sc:"我的優點是認真、準時。", spy:"Wǒ de yōudiǎn shì rènzhēn, zhǔnshí.", sen:"My strengths are being hardworking and punctual."},
+  {topic:"技能與優點", topicEn:"Skills & Strengths",
+   q:"你有什麼技能證照嗎？", qpy:"Nǐ yǒu shénme jìnéng zhèngzhào ma?", qen:"Do you have any skill certificates?",
+   a:"我沒有，但是我會___。", apy:"Wǒ méiyǒu, dànshì wǒ huì ___.", aen:"I don't, but I can ___.",
+   sc:"我沒有，但是我會用電腦。", spy:"Wǒ méiyǒu, dànshì wǒ huì yòng diànnǎo.", sen:"I don't, but I can use a computer."},
+
+  {topic:"工作經驗", topicEn:"Work Experience",
+   q:"你做過什麼工作嗎？", qpy:"Nǐ zuòguò shénme gōngzuò ma?", qen:"Have you done any job before?",
+   a:"我沒有正式的工作經驗，但是我做過___。", apy:"Wǒ méiyǒu zhèngshì de gōngzuò jīngyàn, dànshì wǒ zuòguò ___.", aen:"I don't have formal experience, but I've done ___.",
+   sc:"我沒有正式的工作經驗，但是我做過餐廳打工。", spy:"Wǒ méiyǒu zhèngshì de gōngzuò jīngyàn, dànshì wǒ zuòguò cāntīng dǎgōng.", sen:"I don't have formal experience, but I've done part-time work at a restaurant."},
+  {topic:"工作經驗", topicEn:"Work Experience",
+   q:"你打工的時候，學到了什麼？", qpy:"Nǐ dǎgōng de shíhou, xué dàole shénme?", qen:"When you worked part-time, what did you learn?",
+   a:"我學到了___。", apy:"Wǒ xué dàole ___.", aen:"I learned ___.",
+   sc:"我學到了怎麼跟客人溝通。", spy:"Wǒ xué dàole zěnme gēn kèrén gōutōng.", sen:"I learned how to communicate with customers."},
+  {topic:"工作經驗", topicEn:"Work Experience",
+   q:"你打工做了多久？", qpy:"Nǐ dǎgōng zuòle duō jiǔ?", qen:"How long did you work part-time?",
+   a:"我做了___個月/年。", apy:"Wǒ zuòle ___ ge yuè/nián.", aen:"I did it for ___ months/years.",
+   sc:"我做了三個月。", spy:"Wǒ zuòle sān ge yuè.", sen:"I did it for 3 months."},
+
+  {topic:"目標與動機", topicEn:"Goals & Motivation",
+   q:"你為什麼想在台灣工作？", qpy:"Nǐ wèishénme xiǎng zài Táiwān gōngzuò?", qen:"Why do you want to work in Taiwan?",
+   a:"我想在台灣工作，因為___。", apy:"Wǒ xiǎng zài Táiwān gōngzuò, yīnwèi ___.", aen:"I want to work in Taiwan because ___.",
+   sc:"我想在台灣工作，因為機會比較多。", spy:"Wǒ xiǎng zài Táiwān gōngzuò, yīnwèi jīhuì bǐjiào duō.", sen:"I want to work in Taiwan because there are more opportunities."},
+  {topic:"目標與動機", topicEn:"Goals & Motivation",
+   q:"你未來的計劃是什麼？", qpy:"Nǐ wèilái de jìhuà shì shénme?", qen:"What's your future plan?",
+   a:"我希望以後可以___。", apy:"Wǒ xīwàng yǐhòu kěyǐ ___.", aen:"I hope I can ___ in the future.",
+   sc:"我希望以後可以當技術員。", spy:"Wǒ xīwàng yǐhòu kěyǐ dāng jìshùyuán.", sen:"I hope to become a technician in the future."},
+  {topic:"目標與動機", topicEn:"Goals & Motivation",
+   q:"你為什麼想來我們公司？", qpy:"Nǐ wèishénme xiǎng lái wǒmen gōngsī?", qen:"Why do you want to join our company?",
+   a:"因為貴公司有很多機會，我想學習跟成長。", apy:"Yīnwèi guì gōngsī yǒu hěn duō jīhuì, wǒ xiǎng xuéxí gēn chéngzhǎng.", aen:"Because your company has many opportunities, and I want to learn and grow.",
+   sc:"因為貴公司有很多機會，我想學習跟成長。", spy:"Yīnwèi guì gōngsī yǒu hěn duō jīhuì, wǒ xiǎng xuéxí gēn chéngzhǎng.", sen:"Because your company has many opportunities, and I want to learn and grow."},
+
+  {topic:"結尾語", topicEn:"Closing",
+   q:"你還有什麼問題想問嗎？", qpy:"Nǐ hái yǒu shénme wèntí xiǎng wèn ma?", qen:"Do you have any questions for us?",
+   a:"沒有了，謝謝面試官的時間。", apy:"Méiyǒule, xièxiè miànshìguān de shíjiān.", aen:"No, thank you for your time.",
+   sc:"沒有了，謝謝面試官的時間。", spy:"Méiyǒule, xièxiè miànshìguān de shíjiān.", sen:"No, thank you for your time."},
+  {topic:"結尾語", topicEn:"Closing",
+   q:"謝謝你今天來面試。", qpy:"Xièxiè nǐ jīntiān lái miànshì.", qen:"Thank you for coming to the interview today.",
+   a:"謝謝面試官，很榮幸有這個機會。", apy:"Xièxiè miànshìguān, hěn róngxìng yǒu zhège jīhuì.", aen:"Thank you, I'm honored to have this opportunity.",
+   sc:"謝謝面試官，很榮幸有這個機會。", spy:"Xièxiè miànshìguān, hěn róngxìng yǒu zhège jīhuì.", sen:"Thank you, I'm honored to have this opportunity."},
+  {topic:"結尾語", topicEn:"Closing",
+   q:"我們會再通知你結果。", qpy:"Wǒmen huì zài tōngzhī nǐ jiéguǒ.", qen:"We'll notify you of the result.",
+   a:"好的，謝謝，請多多指教。", apy:"Hǎo de, xièxiè, qǐng duōduō zhǐjiào.", aen:"Okay, thank you, please give me your guidance.",
+   sc:"好的，謝謝，請多多指教。", spy:"Hǎo de, xièxiè, qǐng duōduō zhǐjiào.", sen:"Okay, thank you, please give me your guidance."},
+];
+
+const topicOrder = [...new Set(DATA.map(d => d.topic))];
+
+let order = DATA.map((_, i) => i);
+let pos = 0;
+let activeTopic = "all";
+let revealed = false;
+
+const stage = document.getElementById("stage");
+const progressLabel = document.getElementById("progressLabel");
+const topicLabel = document.getElementById("topicLabel");
+const progressFill = document.getElementById("progressFill");
+const topicsBar = document.getElementById("topics");
+
+function buildTopicChips(){
+  const allChip = document.createElement("div");
+  allChip.className = "chip active";
+  allChip.textContent = "全部 All";
+  allChip.onclick = () => setTopic("all", allChip);
+  topicsBar.appendChild(allChip);
+
+  topicOrder.forEach(t => {
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.textContent = t;
+    chip.onclick = () => setTopic(t, chip);
+    topicsBar.appendChild(chip);
+  });
+}
+
+function setTopic(topic, chipEl){
+  activeTopic = topic;
+  [...topicsBar.children].forEach(c => c.classList.remove("active"));
+  chipEl.classList.add("active");
+  rebuildOrder();
+  pos = 0;
+  revealed = false;
+  render();
+}
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function rebuildOrder(){
+  let idxs = DATA.map((_, i) => i);
+  if(activeTopic !== "all"){
+    idxs = idxs.filter(i => DATA[i].topic === activeTopic);
+  }
+  order = shuffle(idxs);
+}
+
+function currentItem(){
+  return DATA[order[pos]];
+}
+
+function formatBlank(str){
+  return str.split("___").join('<span class="blank">___</span>');
+}
+
+function render(){
+  if(order.length === 0){
+    stage.innerHTML = `<div class="card done-card">
+      <div class="big">沒有題目 No questions</div>
+      <p>請選擇其他主題 Please choose another topic.</p>
+    </div>`;
+    return;
+  }
+  if(pos >= order.length){
+    stage.innerHTML = `<div class="card done-card">
+      <div class="big">🎉 完成了！All done!</div>
+      <p>你已經完成 ${order.length} 題反應練習。You've completed ${order.length} reflex questions.</p>
+      <div class="controls" style="justify-content:center;">
+        <button class="btn-next" onclick="restart()">🔀 再練習一次 Practice again</button>
+      </div>
+    </div>`;
+    progressLabel.textContent = `完成 ${order.length} / ${order.length}`;
+    topicLabel.textContent = "";
+    progressFill.style.width = "100%";
+    return;
+  }
+
+  const item = currentItem();
+  progressLabel.textContent = `Câu ${pos+1} / ${order.length}`;
+  topicLabel.textContent = item.topic;
+  progressFill.style.width = ((pos) / order.length * 100) + "%";
+
+  stage.innerHTML = `
+    <div class="card">
+      <span class="topic-tag">${item.topic} · ${item.topicEn}</span>
+      <div class="q-label">面試官問 Interviewer asks</div>
+      <div class="q-cn">${item.q}</div>
+      <div class="q-py">${item.qpy}</div>
+      <div class="q-en">${item.qen}</div>
+
+      <div class="timer-row">
+        <div class="timer-ring"></div>
+        <div class="timer-text">先在心裡練習回答，再看答案 Think of your answer first, then reveal.</div>
+      </div>
+
+      <div class="answer-panel" id="answerPanel">
+        <div class="a-label">句型 Pattern</div>
+        <div class="a-cn">${formatBlank(item.a)}</div>
+        <div class="a-py">${item.apy}</div>
+        <div class="a-en">${item.aen}</div>
+
+        <div class="a-divider"></div>
+
+        <div class="s-label">📝 答案範例 Sample Answer</div>
+        <div class="s-cn">${item.sc}</div>
+        <div class="s-py">${item.spy}</div>
+        <div class="s-en">${item.sen}</div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-reveal" id="revealBtn" onclick="toggleReveal()">💡 顯示建議答案 Show Suggested Answer</button>
+        <button class="btn-next" onclick="next()">下一題 Next →</button>
+        <button class="btn-ghost" onclick="restart()">🔀 重新洗牌 Reshuffle</button>
+      </div>
+    </div>
+  `;
+  revealed = false;
+}
+
+function toggleReveal(){
+  const panel = document.getElementById("answerPanel");
+  const btn = document.getElementById("revealBtn");
+  revealed = !revealed;
+  panel.classList.toggle("open", revealed);
+  btn.textContent = revealed ? "🙈 隱藏答案 Hide Answer" : "💡 顯示建議答案 Show Suggested Answer";
+}
+
+function next(){
+  pos++;
+  render();
+}
+
+function restart(){
+  rebuildOrder();
+  pos = 0;
+  render();
+}
+
+buildTopicChips();
+rebuildOrder();
+render();
+</script>
+</body>
+</html>
